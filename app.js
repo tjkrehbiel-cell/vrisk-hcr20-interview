@@ -3,7 +3,7 @@
 (() => {
 "use strict";
 const STORE_KEY = "vrhcr.v1.cases";
-const APP_VERSION = "1.0.0";
+const APP_VERSION = "1.0.1";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const HCR_BY = Object.fromEntries(HCR.map(h => [h.id, h]));
