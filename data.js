@@ -1,184 +1,88 @@
-/* V-RISK-10 → HCR-20 V3 guided interview — item data and mapping.
+/* V-RISK-10 → HCR-20 V3 inpatient exam tool — item data (v2: glance cues only).
  *
- * COPYRIGHT NOTE
- *  - HCR-20 V3 (Douglas, Hart, Webster & Belfrage, 2013; Mental Health, Law, and Policy
- *    Institute, Simon Fraser University). Only short item/sub-item titles are used here.
- *    No definitions, indicators, or coding rules from the manual are reproduced.
- *    All prompting questions below are original, neutral interview prompts.
- *    Ratings must follow the evaluator's licensed HCR-20 V3 manual.
- *  - V-RISK-10 (Hartvig, Roaldset, Moger, Østberg & Bjørkly, 2011; © SIFER / Oslo
- *    University Hospital). Only short item names are used; prompts are original.
- *    Official form: https://www.sifer.no (V-RISK-10 English checklist).
+ * COPYRIGHT: HCR-20 V3 © Douglas, Hart, Webster & Belfrage (2013), SFU. V-RISK-10 © SIFER / Oslo
+ * University Hospital. Only short item / sub-item titles are used (as published in Douglas et al.
+ * 2014 Table 1 and the SFU annotated bibliography; the official V-RISK-10 checklist). Cues are
+ * original 3–8 word reminders of what each rating hinges on — not manual definitions, indicators,
+ * or coding rules. Ratings follow the examiner's licensed manual / official form.
  *
- * SOURCES for structure
- *  - V-RISK-10 English checklist, version 28.04.2008–17.08.2024 (SIFER, Oslo University Hospital):
- *    10 items, each No / Maybe-moderate / Yes / Do not know; overall clinical evaluation
- *    LOW / MODERATE / HIGH; suggestion: No risk assessment / More detailed risk assessment /
- *    Implementation of preventive measures.
- *  - Hartvig, Roaldset, Moger, Østberg & Bjørkly (2011) European Psychiatry 26:92-99 (inpatient validation).
- *  - Roaldset, Hartvig & Bjørkly (2011) Psychiatry Research 187:203-209 (post-discharge validation);
- *    items scored 0/1/2, total 0–20.
- *  - Douglas, Hart, Groscup & Litwack (2014) "Assessing violence risk", HCR-20 V3 Table 1
- *    (items and sub-items); Douglas & Belfrage (2014) HCR-20 V3 overview.
+ * SOURCES: V-RISK-10 English checklist v28.04.2008–17.08.2024 (SIFER); Hartvig et al. 2011 Eur
+ * Psychiatry 26:92-99; Roaldset, Hartvig & Bjørkly 2011 Psychiatry Res 187:203-209;
+ * Douglas, Hart, Groscup & Litwack 2014 Table 1; SFU HCR-20 V3 annotated bibliography v13 Table 1.
+ *
+ * Published HCR-20 V3 sub-items: H1 a-c, H2 a-c, H3 a-b, H6 a-c, H7 a-b, H8 a-b, C1 a-c, C3 a-c,
+ * C4 a-c, C5 a-b, R4 a-b. H4, H5, H9, H10, C2, R1, R2, R3, R5 have no sub-items.
  */
-
 const VR_OPTIONS = [
-  { v: 0, label: "No", sub: "0" },
-  { v: 1, label: "Maybe / moderate", short: "Maybe", sub: "1" },
-  { v: 2, label: "Yes", sub: "2" },
-  { v: "dk", label: "Don't know", short: "Don't know", sub: "–" },
+  { v: 0, label: "0", long: "No" }, { v: 1, label: "1", long: "Maybe / moderate" },
+  { v: 2, label: "2", long: "Yes" }, { v: "dk", label: "?", long: "Don't know" },
 ];
 
 const VRISK = [
-  { id: "V1", n: 1, name: "Previous and/or current violence", phase: "History",
-    prompts: [
-      "Has there been a time you physically hurt or attacked someone? Tell me about the most serious time.",
-      "How often has that happened, and how recently — including here on the unit?",
-      "Was anyone injured, or was a weapon or object involved?" ] },
-  { id: "V2", n: 2, name: "Previous and/or current threats (verbal/physical)", phase: "History",
-    prompts: [
-      "Have you threatened to hurt anyone — in words, messages, or gestures?",
-      "Who were the threats directed at, and what was going on at the time?",
-      "Are there people you feel like threatening or hurting now?" ] },
-  { id: "V3", n: 3, name: "Previous and/or current substance abuse", phase: "History",
-    prompts: [
-      "What alcohol, drugs, or non-prescribed medicines have you used, and how much?",
-      "Has use ever affected your health, work, school, relationships, or legal situation?",
-      "Were you using around the times of past aggression?" ] },
-  { id: "V4", n: 4, name: "Previous and/or current severe mental illness", phase: "History",
-    prompts: [
-      "What diagnoses or treatment have you had for mental health problems?",
-      "Have you heard or seen things others did not, or held beliefs others disputed?",
-      "How have those experiences been in the last few weeks?" ] },
-  { id: "V5", n: 5, name: "Personality disorder", phase: "History",
-    prompts: [
-      "How would people who know you well describe you over the long term?",
-      "Do you tend to act on impulse, have intense mood swings, or distrust people generally?",
-      "Has anyone discussed a personality-related diagnosis with you?" ] },
-  { id: "V6", n: 6, name: "Shows lack of insight into illness and/or behaviour", phase: "Current",
-    prompts: [
-      "Why do you think you are here, and what led up to it?",
-      "Do you think you have a mental health condition? Does treatment or medication help?",
-      "Looking back on past incidents, how do you see your own part in them?" ] },
-  { id: "V7", n: 7, name: "Suspicion", phase: "Current",
-    prompts: [
-      "Do you feel people here or elsewhere are against you or trying to harm you?",
-      "Do you find you need to stay on guard around others?",
-      "(Observation) Guarded, watchful, or mistrustful during the interview?" ] },
-  { id: "V8", n: 8, name: "Shows lack of empathy", phase: "Current",
-    prompts: [
-      "How do you think the people involved in past incidents were affected?",
-      "How do you feel about what happened to them?",
-      "(Observation) Emotional coldness or indifference to others' situations?" ] },
-  { id: "V9", n: 9, name: "Unrealistic planning", phase: "Future",
-    prompts: [
-      "What is your plan for the next few months — where will you live, what will you do?",
-      "Who do you expect to help you, and have they agreed to that?",
-      "How do you feel about following the treatment and supervision plan?" ] },
-  { id: "V10", n: 10, name: "Future stress situations", phase: "Future",
-    prompts: [
-      "What situations ahead are likely to be stressful for you?",
-      "Will you be around people you have had conflict with, alcohol or drugs, or weapons?",
-      "When things get stressful, what do you do to cope?" ] },
+  { id: "V1", n: 1, name: "Violence", cue: "Physical violence, past or now; severity?" },
+  { id: "V2", n: 2, name: "Threats", cue: "Threats: verbal/physical, past or now?" },
+  { id: "V3", n: 3, name: "Substance abuse", cue: "Abuse/dependence, past or now; impairment?" },
+  { id: "V4", n: 4, name: "Severe mental illness", cue: "Psychotic illness, past or now?" },
+  { id: "V5", n: 5, name: "Personality disorder", cue: "Eccentric or impulsive/antisocial PD?" },
+  { id: "V6", n: 6, name: "Lack of insight", cue: "Into illness, meds, own behaviour?" },
+  { id: "V7", n: 7, name: "Suspicion", cue: "Suspicious, on guard toward others?" },
+  { id: "V8", n: 8, name: "Lack of empathy", cue: "Cold, indifferent to others' feelings?" },
+  { id: "V9", n: 9, name: "Unrealistic planning", cue: "Plans realistic? Support, cooperation?" },
+  { id: "V10", n: 10, name: "Future stress", cue: "Stressors ahead vs. coping ability?" },
 ];
 
-/* HCR-20 V3: short item / sub-item titles only (public, e.g. Douglas et al. 2014 Table 1). */
+/* subs: [letter, glance label, full published sub-item title] */
 const HCR = [
-  { id: "H1", scale: "H", title: "History of problems with violence",
-    subs: [["a", "As a child (12 and under)"], ["b", "As an adolescent (13–17)"], ["c", "As an adult (18 and over)"]],
-    prompts: ["When was the first time you were in a fight or hurt someone?", "Any aggression in childhood, teenage years, and adulthood?"] },
-  { id: "H2", scale: "H", title: "History of problems with other antisocial behaviour",
-    subs: [["a", "As a child (12 and under)"], ["b", "As an adolescent (13–17)"], ["c", "As an adult (18 and over)"]],
-    prompts: ["Apart from violence, any trouble with rule-breaking, theft, or arrests — and at what ages?"] },
-  { id: "H3", scale: "H", title: "History of problems with relationships",
-    subs: [["a", "Intimate"], ["b", "Non-intimate"]],
-    prompts: ["How have your partner relationships gone over the years?", "Do you have lasting friendships or family ties?"] },
-  { id: "H4", scale: "H", title: "History of problems with employment", subs: [],
-    prompts: ["What is the longest job you have held? How have jobs usually ended?"] },
-  { id: "H5", scale: "H", title: "History of problems with substance use", subs: [],
-    prompts: ["Over your life, what problems has substance use caused you?"] },
-  { id: "H6", scale: "H", title: "History of problems with major mental disorder",
-    subs: [["a", "Psychotic disorder"], ["b", "Major mood disorder"], ["c", "Other major mental disorders"]],
-    prompts: ["Over your life, which mental health conditions have you been treated for?"] },
-  { id: "H7", scale: "H", title: "History of problems with personality disorder",
-    subs: [["a", "Antisocial, psychopathic, and dissocial"], ["b", "Other personality disorders"]],
-    prompts: ["Have long-standing patterns in how you relate to people caused problems across settings?"] },
-  { id: "H8", scale: "H", title: "History of problems with traumatic experiences",
-    subs: [["a", "Victimization / trauma"], ["b", "Adverse childrearing experiences"]],
-    prompts: ["What was it like growing up?", "Have you been hurt, neglected, or through very frightening events?"] },
-  { id: "H9", scale: "H", title: "History of problems with violent attitudes", subs: [],
-    prompts: ["When, if ever, do you think it is okay to hurt someone?", "How do you view people you have harmed?"] },
-  { id: "H10", scale: "H", title: "History of problems with treatment or supervision response", subs: [],
-    prompts: ["How have you done with past treatment, medication, probation, or conditional release?"] },
-  { id: "C1", scale: "C", title: "Recent problems with insight",
-    subs: [["a", "Mental disorder"], ["b", "Violence risk"], ["c", "Need for treatment"]],
-    prompts: ["Recently, how do you understand your condition, your risk of hurting someone, and your need for treatment?"] },
-  { id: "C2", scale: "C", title: "Recent problems with violent ideation or intent", subs: [],
-    prompts: ["Lately, have you had thoughts, urges, or plans to hurt someone? Anyone specific?"] },
-  { id: "C3", scale: "C", title: "Recent problems with symptoms of major mental disorder",
-    subs: [["a", "Psychotic disorder"], ["b", "Major mood disorder"], ["c", "Other major mental disorders"]],
-    prompts: ["Lately, any voices, unusual beliefs, very low or high mood, or other symptoms?"] },
-  { id: "C4", scale: "C", title: "Recent problems with instability",
-    subs: [["a", "Affective"], ["b", "Behavioural"], ["c", "Cognitive"]],
-    prompts: ["Lately, how steady have your moods, actions, and thinking been?"] },
-  { id: "C5", scale: "C", title: "Recent problems with treatment or supervision response",
-    subs: [["a", "Compliance"], ["b", "Responsiveness"]],
-    prompts: ["Lately, are you taking treatment as agreed, and is it helping?"] },
-  { id: "R1", scale: "R", title: "Future problems with professional services and plans", subs: [],
-    prompts: ["What services and follow-up are lined up for you, and are they realistic?"] },
-  { id: "R2", scale: "R", title: "Future problems with living situation", subs: [],
-    prompts: ["Where will you be living, and who else will be there or nearby?"] },
-  { id: "R3", scale: "R", title: "Future problems with personal support", subs: [],
-    prompts: ["Who will you be able to rely on, and are they a positive influence?"] },
-  { id: "R4", scale: "R", title: "Future problems with treatment or supervision response",
-    subs: [["a", "Compliance"], ["b", "Responsiveness"]],
-    prompts: ["How likely is it you will keep to treatment and supervision going forward, and will it help?"] },
-  { id: "R5", scale: "R", title: "Future problems with stress or coping", subs: [],
-    prompts: ["What stresses are coming up, and how will you handle them?"] },
+  { id: "H1", scale: "H", title: "Violence", full: "History of problems with violence", cue: "Violence: child / teen / adult?",
+    subs: [["a", "Child", "As a child (12 and under)"], ["b", "Teen", "As an adolescent (13–17)"], ["c", "Adult", "As an adult (18 and over)"]] },
+  { id: "H2", scale: "H", title: "Other antisocial behaviour", full: "History of problems with other antisocial behaviour", cue: "Non-violent antisocial acts: child / teen / adult?",
+    subs: [["a", "Child", "As a child (12 and under)"], ["b", "Teen", "As an adolescent (13–17)"], ["c", "Adult", "As an adult (18 and over)"]] },
+  { id: "H3", scale: "H", title: "Relationships", full: "History of problems with relationships", cue: "Unstable/conflictual: intimate / non-intimate?",
+    subs: [["a", "Intimate", "Intimate"], ["b", "Non-intimate", "Non-intimate"]] },
+  { id: "H4", scale: "H", title: "Employment", full: "History of problems with employment", cue: "Work history unstable or poor?", subs: [] },
+  { id: "H5", scale: "H", title: "Substance use", full: "History of problems with substance use", cue: "Substance problems: hx; impact on functioning", subs: [] },
+  { id: "H6", scale: "H", title: "Major mental disorder", full: "History of problems with major mental disorder", cue: "Lifetime: psychotic / mood / other?",
+    subs: [["a", "Psychotic", "Psychotic disorder"], ["b", "Mood", "Major mood disorder"], ["c", "Other", "Other major mental disorders"]] },
+  { id: "H7", scale: "H", title: "Personality disorder", full: "History of problems with personality disorder", cue: "PD: antisocial-psychopathic / other?",
+    subs: [["a", "ASPD/psychopathic", "Antisocial, psychopathic, and dissocial"], ["b", "Other PD", "Other personality disorders"]] },
+  { id: "H8", scale: "H", title: "Traumatic experiences", full: "History of problems with traumatic experiences", cue: "Victimization / adverse upbringing?",
+    subs: [["a", "Victim/trauma", "Victimization / trauma"], ["b", "Adverse rearing", "Adverse childrearing experiences"]] },
+  { id: "H9", scale: "H", title: "Violent attitudes", full: "History of problems with violent attitudes", cue: "Attitudes condoning or excusing violence?", subs: [] },
+  { id: "H10", scale: "H", title: "Treatment/supervision response", full: "History of problems with treatment or supervision response", cue: "Past noncompliance or poor response?", subs: [] },
+  { id: "C1", scale: "C", title: "Insight", full: "Recent problems with insight", cue: "Insight: illness / violence risk / tx need?",
+    subs: [["a", "Illness", "Mental disorder"], ["b", "Violence risk", "Violence risk"], ["c", "Tx need", "Need for treatment"]] },
+  { id: "C2", scale: "C", title: "Violent ideation or intent", full: "Recent problems with violent ideation or intent", cue: "Recent violent thoughts, intent, plans?", subs: [] },
+  { id: "C3", scale: "C", title: "Symptoms of major mental disorder", full: "Recent problems with symptoms of major mental disorder", cue: "Recent symptoms: psychotic / mood / other?",
+    subs: [["a", "Psychotic", "Psychotic disorder"], ["b", "Mood", "Major mood disorder"], ["c", "Other", "Other major mental disorders"]] },
+  { id: "C4", scale: "C", title: "Instability", full: "Recent problems with instability", cue: "Recent instability: affect / behaviour / cognition?",
+    subs: [["a", "Affective", "Affective"], ["b", "Behavioural", "Behavioural"], ["c", "Cognitive", "Cognitive"]] },
+  { id: "C5", scale: "C", title: "Treatment/supervision response", full: "Recent problems with treatment or supervision response", cue: "Recent: compliance / responsiveness?",
+    subs: [["a", "Compliance", "Compliance"], ["b", "Responsiveness", "Responsiveness"]] },
+  { id: "R1", scale: "R", title: "Professional services and plans", full: "Future problems with professional services and plans", cue: "Plan/services adequate for unit or discharge?", subs: [] },
+  { id: "R2", scale: "R", title: "Living situation", full: "Future problems with living situation", cue: "Unit/placement: conflict, victims, access?", subs: [] },
+  { id: "R3", scale: "R", title: "Personal support", full: "Future problems with personal support", cue: "Support available and prosocial?", subs: [] },
+  { id: "R4", scale: "R", title: "Treatment/supervision response", full: "Future problems with treatment or supervision response", cue: "Tx/supervision: compliance / responsiveness?",
+    subs: [["a", "Compliance", "Compliance"], ["b", "Responsiveness", "Responsiveness"]] },
+  { id: "R5", scale: "R", title: "Stress or coping", full: "Future problems with stress or coping", cue: "Expected stressors vs. coping?", subs: [] },
 ];
 
-/* MAPPING: V-RISK-10 item → HCR-20 V3 items discussed in the same conversation.
- * primary  = full HCR card shown directly beneath the V-RISK-10 card (rated here).
- * related  = HCR items already/also informed by this conversation; shown as tappable chips
- *            (opens the same shared card inline; one rating per HCR item, never duplicated).
- * Each HCR item has at most ONE primary location; unmapped items go to "Complete remaining".
- */
+/* MAPPING: V-RISK-10 item → HCR-20 V3 items rated directly beneath it (one location per HCR item).
+ * related = documentation only (overlapping constructs rated elsewhere). */
 const MAPPING = [
-  { v: "V1", primary: ["H1"], related: ["H2"],
-    why: "Same construct: lifetime/current physical violence. H1 sub-items (child/adolescent/adult) are covered by asking about onset and course. H2 (other antisocial behaviour) often surfaces in the same history." },
-  { v: "V2", primary: ["C2"], related: ["H1", "H9"],
-    why: "Current threats are the observable expression of violent ideation/intent (C2). Past threats also inform H1 (threatened harm) and H9 (attitudes supporting violence)." },
-  { v: "V3", primary: ["H5"], related: [],
-    why: "Direct equivalent: history of substance use problems." },
-  { v: "V4", primary: ["H6", "C3"], related: [],
-    why: "V-RISK-10 asks previous AND current severe mental illness: 'previous' → H6 (history), 'current' → C3 (recent symptoms). Both share psychotic / mood / other sub-items." },
-  { v: "V5", primary: ["H7", "C4"], related: ["H8"],
-    why: "Direct equivalent for personality disorder (H7). V-RISK-10 emphasizes impulsive/emotionally unstable types, whose current expression is affective/behavioural/cognitive instability (C4). Developmental history (H8) is often reached here." },
-  { v: "V6", primary: ["C1", "C5"], related: ["H10"],
-    why: "Lack of insight into illness, behaviour, and need for medication maps to C1 (mental disorder / violence risk / need for treatment). Current engagement with medication flows to C5; the past pattern informs H10." },
-  { v: "V7", primary: [], related: ["C3", "C2"],
-    why: "No single HCR-20 V3 equivalent. Suspicion informs recent psychotic/paranoid symptoms (C3a) and any hostile intent toward perceived persecutors (C2), both already rated above." },
-  { v: "V8", primary: ["H9"], related: ["H7"],
-    why: "Emotional coldness and indifference to others' harm overlap with attitudes that condone or minimize violence (H9) and with callous/psychopathic features (H7a). Partial overlap — rate each per its own definition." },
-  { v: "V9", primary: ["R1", "R3", "R4"], related: [],
-    why: "V-RISK-10 unrealistic planning covers future plans, expected family/professional support, and cooperation/motivation with plans → R1 (services and plans), R3 (personal support), R4 (future treatment/supervision response)." },
-  { v: "V10", primary: ["R5", "R2"], related: [],
-    why: "Future stress and coping → R5. The V-RISK-10 examples (homelessness, proximity to potential victims, violent environment, access to weapons, substances) are largely living-situation factors → R2." },
+  { v: "V1", primary: ["H1"], related: ["H2"], why: "Same construct: lifetime/current violence (H1 sub-items = onset/course)." },
+  { v: "V2", primary: ["C2"], related: ["H1", "H9"], why: "Current threats express violent ideation/intent; past threats inform H1/H9." },
+  { v: "V3", primary: ["H5"], related: [], why: "Direct equivalent." },
+  { v: "V4", primary: ["H6", "C3"], related: [], why: "'Previous' → H6 history; 'current' → C3 recent symptoms." },
+  { v: "V5", primary: ["H7", "C4"], related: ["H8"], why: "PD → H7; V-RISK-10 stresses impulsive/unstable types → current instability C4." },
+  { v: "V6", primary: ["C1", "C5"], related: ["H10"], why: "Insight into illness/behaviour/medication → C1; current engagement → C5." },
+  { v: "V7", primary: [], related: ["C3", "C2"], why: "No direct HCR equivalent; informs C3a and C2 (rated above)." },
+  { v: "V8", primary: ["H9"], related: ["H7"], why: "Coldness/indifference to harm overlaps violent attitudes (H9) and H7a; partial overlap." },
+  { v: "V9", primary: ["R1", "R3", "R4"], related: [], why: "Plans, expected support, cooperation → R1, R3, R4." },
+  { v: "V10", primary: ["R5", "R2"], related: [], why: "Stress/coping → R5; form's examples (victims, environment, access) → R2." },
 ];
-/* Unmapped (rated in 'Complete remaining HCR-20 V3'): H2, H3, H4, H8, H10 — plus any item skipped or left unrated. */
+/* Unmapped (rated on the 'Remaining' step): H2, H3, H4, H8, H10. */
 
-const PRESENCE = [
-  { v: "N", label: "N", long: "Not present" },
-  { v: "P", label: "P", long: "Possibly / partially present" },
-  { v: "Y", label: "Y", long: "Present" },
-  { v: "O", label: "Omit", long: "Omitted (insufficient information)" },
-];
-const RELEVANCE = [
-  { v: "L", label: "Low" }, { v: "M", label: "Moderate" }, { v: "H", label: "High" },
-];
-const LMH = [{ v: "L", label: "Low" }, { v: "M", label: "Moderate" }, { v: "H", label: "High" }];
-const VR_REC = [
-  { v: "none", label: "No further risk assessment" },
-  { v: "detailed", label: "More detailed risk assessment" },
-  { v: "preventive", label: "Implement preventive measures" },
-];
+const PRESENCE = [{ v: "N", label: "N", long: "Not present" }, { v: "P", label: "P", long: "Possibly/partially present" }, { v: "Y", label: "Y", long: "Present" }, { v: "O", label: "O", long: "Omit" }];
+const RELEVANCE = [{ v: "L", label: "L", long: "Low relevance" }, { v: "M", label: "M", long: "Moderate relevance" }, { v: "H", label: "H", long: "High relevance" }];
+const LMH = [{ v: "L", label: "Low" }, { v: "M", label: "Mod" }, { v: "H", label: "High" }];
+const VR_REC = [{ v: "none", label: "No further RA" }, { v: "detailed", label: "Detailed RA" }, { v: "preventive", label: "Preventive measures" }];

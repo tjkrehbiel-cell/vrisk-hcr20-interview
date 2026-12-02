@@ -1,26 +1,20 @@
-# V-RISK-10 → HCR-20 V3 guided interview (PWA)
+# V-RISK-10 → HCR-20 V3 inpatient exam tool (PWA) — v2.0.0
 
 Live: https://tjkrehbiel-cell.github.io/vrisk-hcr20-interview/
 
-A phone web app for iPhone and Android. You can install it to the home screen, and it works offline. It walks through the 10 V-RISK-10 items in order. Under each one (rose card), it shows the HCR-20 V3 items (sage-green cards) that the same conversation informs, so you can answer both instruments in one interview. Any HCR-20 V3 item can be skipped to a "Finish later" queue. Unpaired and skipped items are collected in a "Complete remaining HCR-20 V3" section, grouped H, C, and R. At the end you get a V-RISK-10 total (0–20) with the clinician's judgment and suggested next step. The HCR-20 V3 sheet is filled in as far as you got, with presence, sub-items, relevance, deferred and pending items marked, formulation, scenarios, management, and the summary risk ratings. You can print it or save it as a PDF, and export or import the case as JSON.
-
-## Email (encrypted only, v1.1.0)
-The Report screen has an **Email (encrypted)** button. Encryption is the only option. The app never offers an unencrypted attachment, and it never puts report content in an email body.
-1. Pick a recipient from the quick list (default first, then most-used, favorites, and recent addresses), or type one. The address format is checked.
-2. Enter a password (at least 10 characters) and confirm it. A strength hint is shown. The password is never stored, and the form clears it as soon as the file is encrypted.
-3. **Encrypt report:** the app builds the PDF report and packs it into an **AES-256 encrypted ZIP** (WinZip AE-2, which zip.js produces). This all happens on the device, using libraries bundled in `vendor/` (jsPDF, jsPDF-AutoTable, zip.js). Nothing comes from a CDN.
-4. **Share encrypted file to Mail…** uses the Web Share API with the file attached. The subject is the title, and the recipient's address is copied to the clipboard. If the device can't share files, **Save encrypted file & open Mail** saves the ZIP and opens a `mailto:` with the To address and subject. Its body says only "Encrypted report attached separately; password provided by phone/text."
-
-The subject is `<secure tag> Risk assessment - <case code> - <YYYY-MM-DD>`. The secure-email subject tag (for example `[secure]`) is set under Email settings.
-
-Saved addresses (favorites with labels, an optional default, the last 5 recent addresses, and use counts) are stored in this device's localStorage only. You can edit or delete them, clear them separately, and "Erase all" also removes them.
-
-Recipients open the ZIP with 7-Zip, WinZip, Keka, The Unarchiver, or a similar tool. The built-in Windows and macOS zip tools may not open AES-encrypted ZIPs. Inside the ZIP, the file name (which includes the case code) is not encrypted. This is standard for the ZIP format.
+This is a single-session tool for a skilled examiner who already knows both forms. It shows glance cues, not a script.
+- **Start:** tap Admission or Discharge. The exam date and time are recorded and the timer starts (tap it to pause). Inpatient only. The R items use the institutional context.
+- **Items:** each V-RISK-10 row (rose) has its paired HCR-20 V3 rows (sage) directly below it. Each row shows the code, a short title, and a 3–8 word cue. HCR rows have presence N/P/Y/O, relevance L/M/H, inline sub-item toggles (tap to cycle N→P→Y→clear), a ✎ note button, and ⏭ skip.
+- **Remaining:** H2, H3, H4, H8 and H10 are not paired with a V-RISK-10 item, so they have their own step. A Judgments step follows (V-RISK-10 risk and next step; HCR case prioritization, serious physical harm, imminent violence; optional formulation).
+- **Overview:** a grid of all 30 items. Open and skipped items are highlighted. Tap any cell to fill it in, and the app returns to the Overview. The Overview shows the scores, the duration, and a Finish-timer button.
+- **Output:** "Encrypt & email report" is the main button. It makes an AES-256 ZIP of a compact PDF report and opens the share sheet. If the phone can't share files, it saves the ZIP and opens a mailto with the To address and subject only. Any password of 1 character or more works. The password is never stored and is cleared after encrypting. Print is a secondary button.
+- **Identifier:** none besides the exam date/time and duration. Subject and file name are `[tag] Risk assessment - Admission|Discharge - YYYY-MM-DD HHMM`.
+- **Storage:** one autosaved session in localStorage. "New exam" wipes it after you confirm.
 
 ## Privacy
 - All data is stored only in the device's `localStorage`. The app has no server, no analytics, and makes no network requests (CSP `connect-src 'none'`).
-- Each case can be wiped on its own, and there's an "Erase all" button.
-- Use only a non-identifying case label, such as initials or a code. Never enter names, MRNs, or dates of birth.
+- "New exam" wipes the single stored session. Old v1 cases (if any) can be erased from the start screen.
+- The only identifier is the exam date/time and duration.
 
 ## Copyright
 - **HCR-20 V3** © Douglas, Hart, Webster & Belfrage (2013). The app shows only short item and sub-item titles, the same ones published in Douglas et al. (2014), Table 1. The prompts are original and do not reproduce the manual's definitions, indicators, or coding rules. Rate items according to your licensed manual. HCR-20 V3 is structured professional judgment, so it has no numeric cut-off. The item count in the report is labeled as descriptive only.

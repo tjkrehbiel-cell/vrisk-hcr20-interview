@@ -11,22 +11,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="V-RISK → HCR">
-<title>V-RISK-10 → HCR-20 V3 Interview</title>
+<title>V-RISK-10 → HCR-20 V3</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css?v=3">
+<link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
-<header id="top" class="topbar">
-  <button id="nav-home" class="iconbtn" aria-label="All cases">☰</button>
+<header class="topbar">
+  <button id="timer" class="timer" hidden aria-label="Exam timer">0:00</button>
   <div class="tb-mid">
-    <div id="tb-title" class="tb-title">Risk interview</div>
+    <div id="tb-title" class="tb-title"></div>
     <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
     <div id="tb-sub" class="tb-sub"></div>
   </div>
-  <button id="nav-jump" class="iconbtn" aria-label="Jump to item">⤢</button>
-  <button id="nav-later" class="laterbtn" aria-label="Finish later queue">Later <span id="later-count" class="count">0</span></button>
+  <button id="nav-overview" class="iconbtn" aria-label="Overview">▦</button>
+  <button id="nav-later" class="laterbtn" aria-label="Skipped items">⏭ <span id="later-count" class="count">0</span></button>
 </header>
 <main id="main" tabindex="-1"></main>
 <footer id="bottombar" class="bottombar">
@@ -42,8 +42,8 @@
   </div>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="data.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="email.js?v=1"></script>
+<script src="data.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="email.js?v=20"></script>
 </body>
 </html>

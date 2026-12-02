@@ -1,7 +1,7 @@
 {
   "name": "V-RISK-10 → HCR-20 V3 Interview",
   "short_name": "V-RISK→HCR",
-  "description": "Guided violence-risk interview pairing V-RISK-10 items with HCR-20 V3 items. Offline; no data leaves the device.",
+  "description": "Inpatient V-RISK-10 → HCR-20 V3 glance tool for examiners. Offline; no data leaves the device; encrypted-only email.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
