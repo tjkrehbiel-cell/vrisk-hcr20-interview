@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2F4858">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="V-RISK → HCR">
+<title>V-RISK-10 → HCR-20 V3 Interview</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+<header id="top" class="topbar">
+  <button id="nav-home" class="iconbtn" aria-label="All cases">☰</button>
+  <div class="tb-mid">
+    <div id="tb-title" class="tb-title">Risk interview</div>
+    <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+    <div id="tb-sub" class="tb-sub"></div>
+  </div>
+  <button id="nav-jump" class="iconbtn" aria-label="Jump to item">⤢</button>
+  <button id="nav-later" class="laterbtn" aria-label="Finish later queue">Later <span id="later-count" class="count">0</span></button>
+</header>
+<main id="main" tabindex="-1"></main>
+<footer id="bottombar" class="bottombar">
+  <button id="nav-back" class="navbtn">‹ Back</button>
+  <span id="step-pos" class="steppos"></span>
+  <button id="nav-next" class="navbtn primary">Next ›</button>
+</footer>
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sheet-head"><h2 id="sheet-title"></h2><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+    <div id="sheet-body" class="sheet-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
