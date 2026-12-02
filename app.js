@@ -3,7 +3,7 @@
 (() => {
 "use strict";
 const STORE_KEY = "vrhcr.v1.cases";
-const APP_VERSION = "1.0.1";
+const APP_VERSION = "1.1.0";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const HCR_BY = Object.fromEntries(HCR.map(h => [h.id, h]));
@@ -22,9 +22,9 @@ function persist() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(cases)); }
   catch (e) { toast("Could not save — device storage full?"); }
 }
-let saveTimer = null;
-function touch(c) { c.updated = Date.now(); clearTimeout(saveTimer); saveTimer = setTimeout(persist, 150); }
-function flush() { clearTimeout(saveTimer); persist(); }
+let saveTimer = null, dirty = false;
+function touch(c) { c.updated = Date.now(); dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(() => { dirty = false; persist(); }, 150); }
+function flush() { clearTimeout(saveTimer); if (dirty) { dirty = false; persist(); } }
 window.addEventListener("pagehide", flush);
 document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -206,7 +206,8 @@ function renderHome() {
     el("h3", null, "Transfer"),
     el("p", { class: "small muted" }, "Import a case exported from this app (JSON). Export is on each case's Report screen."),
     file, el("button", { type: "button", class: "btn block", onclick: () => file.click() }, "Import case (JSON)"),
-    el("button", { type: "button", class: "btn danger block", id: "btn-erase-all", onclick: eraseAll }, "Erase all cases on this device")));
+    el("button", { type: "button", class: "btn block", id: "btn-clear-addr", onclick: () => window.VREmail && window.VREmail.clearAddresses(() => renderHome()) }, "Clear saved email addresses"),
+    el("button", { type: "button", class: "btn danger block", id: "btn-erase-all", onclick: eraseAll }, "Erase all cases & addresses on this device")));
   m.append(aboutPanel());
 }
 function aboutPanel() {
@@ -218,9 +219,9 @@ function aboutPanel() {
 }
 
 function eraseAll() {
-  if (!Object.keys(cases).length) { toast("Nothing to erase"); return; }
-  if (!confirm("Erase ALL saved cases on this device? This cannot be undone.")) return;
-  cases = {}; localStorage.removeItem(STORE_KEY); cur = null; toast("All cases erased"); renderHome();
+  if (!Object.keys(cases).length && !localStorage.getItem("vrhcr.v1.email")) { toast("Nothing to erase"); return; }
+  if (!confirm("Erase ALL saved cases and saved email addresses on this device? This cannot be undone.")) return;
+  cases = {}; localStorage.removeItem(STORE_KEY); localStorage.removeItem("vrhcr.v1.email"); cur = null; toast("All cases and saved email addresses erased"); renderHome();
 }
 function wipeCase() {
   if (!confirm(`Wipe case "${cur.label || "(unlabelled)"}" from this device? This cannot be undone.`)) return;
@@ -437,6 +438,7 @@ function renderReport(m) {
   m.append(el("div", { class: "row noprint actions" },
     el("button", { type: "button", class: "btn primary", id: "btn-print", onclick: doPrint }, "Print / Save PDF"),
     el("button", { type: "button", class: "btn", id: "btn-export", onclick: exportJSON }, "Export JSON"),
+    el("button", { type: "button", class: "btn", id: "btn-email", onclick: () => window.VREmail.open() }, "✉ Email (encrypted)"),
     hc.later + hc.pending ? el("button", { type: "button", class: "btn", onclick: () => openLater() }, `Finish later (${hc.later + hc.pending})`) : null));
   m.append(buildReport());
 }
@@ -520,7 +522,7 @@ function openLater() {
 }
 
 /* ---------- wiring ---------- */
-$("#nav-home").addEventListener("click", () => { flush(); cur = null; history.replaceState(null, "", location.pathname + location.search); renderHome(); window.scrollTo(0, 0); });
+$("#nav-home").addEventListener("click", () => { closeSheet(); flush(); cur = null; history.replaceState(null, "", location.pathname + location.search); renderHome(); window.scrollTo(0, 0); });
 $("#nav-back").addEventListener("click", () => go(stepIdx - 1));
 $("#nav-next").addEventListener("click", () => go(stepIdx + 1));
 $("#nav-jump").addEventListener("click", openJump);
@@ -535,5 +537,6 @@ const hm = /#case=([\w]+)/.exec(location.hash);
 if (hm && cases[hm[1]]) openCase(hm[1]); else renderHome();
 
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-window.__app = { get cur() { return cur; }, vriskTotal: () => vriskTotal(), hcrCounts: () => hcrCounts(), STEPS };
+window.__app = { get cur() { return cur; }, vriskTotal: () => vriskTotal(), hcrCounts: () => hcrCounts(), STEPS,
+  el, toast, openSheet, closeSheet, hStatus: id => hStatus(id), SCALE_NAME, SET_TXT, VR_TXT, LMH_TXT, P_TXT, APP_VERSION, flush };
 })();
