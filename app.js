@@ -4,7 +4,7 @@
 "use strict";
 const KEY = "vrhcr.v2.session";
 const LEGACY = "vrhcr.v1.cases";
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "3.0.0";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const HCR_BY = Object.fromEntries(HCR.map(h => [h.id, h]));
@@ -133,7 +133,7 @@ function refresh(sel, make) { $$(sel).forEach(n => n.replaceWith(make())); }
 
 /* ---------- steps ---------- */
 const STEPS = [
-  { key: "start", title: "Exam" },
+  { key: "start", title: "Risk Interview" },
   ...VRISK.map(v => ({ key: v.id, title: `V${v.n} ${v.name}` })),
   { key: "rem", title: "Remaining HCR" },
   { key: "concl", title: "Judgments" },
@@ -184,6 +184,8 @@ function render() {
 }
 
 function renderStart(m) {
+  m.append(el("div", { class: "brand", id: "brand" }, el("img", { src: "icon-192.png", alt: "", class: "brand-ico" }),
+    el("div", null, el("div", { class: "brand-name" }, "Risk Interview"), el("div", { class: "brand-sub" }, "V-RISK-10 · HCR-20 V3 inpatient violence risk interview"))));
   m.append(el("div", { class: "privacy" }, "🔒 ", el("b", null, "No data leaves this device."), " One exam at a time; autosaved locally."));
   if (!started()) {
     m.append(el("h1", null, "Start exam"), el("p", { class: "tiny" }, "Inpatient. Timer starts on tap."),
@@ -203,7 +205,7 @@ function renderStart(m) {
   if (localStorage.getItem(LEGACY)) m.append(el("div", { class: "notice" }, "Older v1 cases are still stored on this device. ",
     el("button", { type: "button", class: "tool danger", id: "erase-legacy", onclick: () => { if (confirm("Erase all v1 cases stored on this device?")) { localStorage.removeItem(LEGACY); toast("v1 cases erased"); render(); } } }, "Erase v1 data")));
   m.append(el("details", { class: "about" }, el("summary", null, "About & copyright"),
-    el("p", null, "V-RISK-10 © SIFER/Oslo University Hospital (0/1/2/?, total 0–20). HCR-20 V3 © Douglas, Hart, Webster & Belfrage 2013 — structured professional judgment, no cut-off. Short titles only; cues are original. Rate per your licensed manual / official form. Pairings are an interview aid, not part of either instrument. R items: institutional context."),
+    el("p", null, "V-RISK-10 © SIFER/Oslo University Hospital (0/1/2/?, total 0–20). HCR-20 V3 © Douglas, Hart, Webster & Belfrage 2013 — structured professional judgment, no cut-off. Exports: V-RISK-10 form (official checklist text, free non-commercial use per SIFER; admin section adapted) and an HCR-20 V3 summary sheet styled after the published rating sheet (not the official form; short titles only). Cues are original. Rate per your licensed manual. Pairings are an interview aid, not part of either instrument. R items: institutional context."),
     el("p", null, "v" + APP_VERSION + " · offline · no network")));
 }
 function newExamBtn() {
@@ -259,8 +261,8 @@ function renderOverview(m) {
     `V-RISK: ${L[j.risk] || "—"} · ${rec || "—"} | CP ${L[f.cp] || "—"} · SPH ${L[f.sph] || "—"} · IV ${L[f.iv] || "—"}`,
     missing.length ? el("small", null, " — missing: " + missing.join(", ")) : null));
   m.append(el("p", { class: "legend" }, "Tap any cell to fill or change it. Grey = open · amber = skipped."));
-  m.append(el("button", { type: "button", class: "btn primary block big", id: "btn-email", onclick: () => window.VREmail.open() }, "✉ Encrypt & email report"),
-    el("div", { class: "row2" }, el("button", { type: "button", class: "btn", id: "btn-print", onclick: doPrint }, "Print"), newExamBtn()));
+  m.append(el("button", { type: "button", class: "btn primary block big", id: "btn-export", onclick: () => window.VRExport.open() }, "📄 Save / share forms (PDF)"),
+    el("p", { class: "tiny center" }, "V-RISK-10 form + HCR-20 V3 summary sheet · optional password ZIP"), newExamBtn());
 }
 function editItem(id) {
   const body = el("div", { class: "editwrap" });
@@ -286,18 +288,16 @@ function reportModel() {
     formulation: S.final.formulation || "",
   };
 }
-function doPrint() {
-  const r = reportModel(); const old = $("#printreport"); if (old) old.remove();
-  const t = (head, rows) => el("table", null, el("thead", null, el("tr", null, head.map(h => el("th", null, h)))), el("tbody", null, rows.map(rw => el("tr", null, rw.map(c => el("td", null, c))))));
-  const rep = el("article", { id: "printreport", class: "printreport" },
-    el("h1", null, `Violence risk assessment — ${r.setting}`), el("p", null, `Exam ${r.exam} · duration ${r.duration}`),
-    el("h2", null, `V-RISK-10 — total ${r.vt.total}/20 (${r.vt.scored} scored, ${r.vt.dk} ?, ${r.vt.unrated} open) · risk ${r.judg.risk} · ${r.judg.rec}`),
-    t(["#", "Item", "Rating"], r.vrows.map(v => [v.n, v.name + (v.note ? " — " + v.note : ""), v.rating])),
-    el("h2", null, `HCR-20 V3 — ${r.hc.rated}/20 rated · CP ${r.judg.cp} · SPH ${r.judg.sph} · IV ${r.judg.iv}`),
-    t(["Item", "Pres", "Sub", "Rel"], r.hrows.map(h => [`${h.id} ${h.title}` + (h.note ? " — " + h.note : ""), h.pres, h.subs || "", h.rel || ""])),
-    r.formulation ? el("p", null, "Formulation: " + r.formulation) : null,
-    el("p", { class: "foot" }, "R items: institutional context. HCR-20 V3 is SPJ (no cut-off); ratings per evaluator's licensed manual. Generated on-device."));
-  document.body.append(rep); window.print();
+function formModel() {
+  const r = reportModel();
+  r.settingKey = S.setting; r.stamp = examStamp();
+  r.vrows = VRISK.map((v, i) => Object.assign(r.vrows[i], { score: vRated(v.id) ? S.v[v.id].score : null, later: vLater(v.id) }));
+  r.hrows = HCR.map((h, i) => { const s = S.h[h.id] || {}; const st = hStatus(h.id);
+    return Object.assign(r.hrows[i], { short: h.title, pKey: st === "done" ? s.p : null, rKey: st === "done" ? s.r || null : null, statusKey: st,
+      subsList: h.subs.map(([k, glance]) => [k, glance, (s.subs || {})[k] || null]) }); });
+  r.vjudgeKey = { risk: S.vjudge.risk || null, rec: S.vjudge.rec || null };
+  r.finalKey = { cp: S.final.cp || null, sph: S.final.sph || null, iv: S.final.iv || null };
+  return r;
 }
 
 /* ---------- sheet ---------- */
@@ -314,5 +314,5 @@ $("#nav-later").addEventListener("click", () => go(stepOf("overview")));
 $("#timer").addEventListener("click", () => { if (S.timer.since) pauseTimer(); else runTimer(); tick(); });
 render();
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-window.__app = { get S() { return S; }, vriskTotal, hcrCounts, hStatus, el, toast, openSheet, closeSheet, flush, reportModel, examStamp, durationMs, fmtDuration, SETTING_TXT, APP_VERSION, STEPS };
+window.__app = { get S() { return S; }, vriskTotal, hcrCounts, hStatus, el, toast, openSheet, closeSheet, flush, reportModel, formModel, examStamp, durationMs, fmtDuration, SETTING_TXT, APP_VERSION, STEPS };
 })();

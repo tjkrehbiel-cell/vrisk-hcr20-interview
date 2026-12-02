@@ -1,7 +1,7 @@
 {
-  "name": "V-RISK-10 → HCR-20 V3 Interview",
-  "short_name": "V-RISK→HCR",
-  "description": "Inpatient V-RISK-10 → HCR-20 V3 glance tool for examiners. Offline; no data leaves the device; encrypted-only email.",
+  "name": "Risk Interview · V-RISK-10 · HCR-20 V3",
+  "short_name": "Risk Interview",
+  "description": "Inpatient violence risk interview: V-RISK-10 screen then HCR-20 V3. Exports form-style PDFs (optional password ZIP). Offline; no data leaves the device unless you share it.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,9 +9,29 @@
   "background_color": "#F5F6F8",
   "theme_color": "#2F4858",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
-    {"src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192-maskable.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
