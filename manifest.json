@@ -1,7 +1,7 @@
 {
-  "name": "Risk Interview · V-RISK-10 · HCR-20 V3",
-  "short_name": "Risk Interview",
-  "description": "Inpatient violence risk interview: V-RISK-10 screen then HCR-20 V3. Exports form-style PDFs (optional password ZIP). Offline; no data leaves the device unless you share it.",
+  "name": "V-RISK-10 / HCR-20 v3",
+  "short_name": "V-RISK/HCR-20",
+  "description": "Inpatient violence risk interview: V-RISK-10 screen then HCR-20 V3. Exports two form-style PDFs. Offline; no data leaves the device unless you share it.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

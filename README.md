@@ -1,4 +1,4 @@
-# Risk Interview · V-RISK-10 · HCR-20 V3 inpatient violence risk interview (PWA) — v3.0.0
+# V-RISK-10 / HCR-20 v3 — inpatient violence risk interview (PWA) — v3.0.1
 
 Live: https://tjkrehbiel-cell.github.io/vrisk-hcr20-interview/
 
@@ -7,8 +7,8 @@ This is a single-session tool for a skilled examiner who already knows both form
 - **Items:** each V-RISK-10 row (rose) has its paired HCR-20 V3 rows (sage) directly below it. Each row shows the code, a short title, and a 3–8 word cue. HCR rows have presence N/P/Y/O, relevance L/M/H, inline sub-item toggles (tap to cycle N→P→Y→clear), a ✎ note button, and ⏭ skip.
 - **Remaining:** H2, H3, H4, H8 and H10 are not paired with a V-RISK-10 item, so they have their own step. A Judgments step follows (V-RISK-10 risk and next step; HCR case prioritization, serious physical harm, imminent violence; optional formulation).
 - **Overview:** a grid of all 30 items. Open and skipped items are highlighted. Tap any cell to fill it in, and the app returns to the Overview. The Overview shows the scores, the duration, and a Finish-timer button.
-- **Output (Overview → "Save / share forms (PDF)"):** two form-style PDFs built on the device: a 2-page **V-RISK-10** checklist and a 1-page **HCR-20 V3** summary sheet. "Save / share both PDFs" sends both to the share sheet (Save to Files, Mail, Drive…); "V-RISK-10 PDF" and "HCR-20 V3 PDF" share one each. If the device can only share one file at a time, a "Share next" button appears. If it can't share files at all, the PDFs download. **Optional:** "Encrypt with password" puts both PDFs in one AES-256 ZIP (any password of 1+ characters; never stored, cleared after use). An optional "Email to…" section keeps quick addresses, copies the address to the clipboard on share, and can open a Mail draft.
-- **Identifier:** none besides the exam date/time and duration. Files: `V-RISK-10 - Admission|Discharge - YYYY-MM-DD HHMM.pdf`, `HCR-20 V3 - … .pdf`, ZIP/subject `[tag] Risk assessment - … `.
+- **Output (Overview → "Save / share forms (PDF)"):** two form-style PDFs built on the device: a 2-page **V-RISK-10** checklist and a 1-page **HCR-20 V3** summary sheet. "Save / share both PDFs" sends both to the share sheet (Save to Files, Mail, Drive…). "V-RISK-10 PDF" and "HCR-20 V3 PDF" share one each. If the device can only share one file at a time, a "Share next" button appears. If it can't share files, the PDFs download. "Download instead" is always available. The optional "Email to…" section keeps quick addresses, copies the address to the clipboard on share, and can open a Mail draft (attach the saved PDFs). There is no encryption (removed in 3.0.1).
+- **Identifier:** none besides the exam date/time and duration. Files: `V-RISK-10 - Admission|Discharge - YYYY-MM-DD HHMM.pdf`, `HCR-20 V3 - … .pdf`, email subject `[tag] Risk assessment - …`.
 - **Storage:** one autosaved session in localStorage. "New exam" wipes it after you confirm.
 
 ## Privacy

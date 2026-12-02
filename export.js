@@ -1,6 +1,5 @@
 /* Export: two form-style PDFs (V-RISK-10, HCR-20 V3), built on-device.
  * Default: plain PDFs -> share sheet (Save to Files / Mail / Drive...) or download.
- * Optional: encrypt both into one AES-256 ZIP with a password (any length; never stored).
  * The app itself never sends anything. Address book + subject tag live only in localStorage. */
 (() => {
 "use strict";
@@ -8,9 +7,7 @@ const A = window.__app;
 const { el, toast } = A;
 const KEY = "vrhcr.v1.email";
 const BODY_PLAIN = "V-RISK-10 and HCR-20 V3 forms attached (PDF).";
-const BODY_ENC = "Encrypted report attached separately; password provided by phone/text.";
 const SHARE_PLAIN = "V-RISK-10 and HCR-20 V3 forms (PDF).";
-const SHARE_ENC = "Encrypted report attached; password provided separately by phone/text.";
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 const MAX_RECENTS = 5;
 
@@ -62,8 +59,7 @@ function mailtoURL(to, subj, body) {
 let libsP = null;
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => { libsP = null; rej(new Error("load " + src)); }; document.head.append(s); }); }
 function loadLibs() {
-  libsP ||= loadScript("vendor/jspdf.umd.min.js?v=1").then(() => loadScript("forms.js?v=30")).then(() => loadScript("vendor/zip-native.min.js?v=1"))
-    .then(() => { window.zip.configure({ useWebWorkers: false }); });
+  libsP ||= loadScript("vendor/jspdf.umd.min.js?v=1").then(() => loadScript("forms.js?v=31"));
   return libsP;
 }
 
@@ -75,13 +71,6 @@ function buildFiles() {
     hcr: new File([window.VRForms.hcr(m)], `HCR-20 V3 - ${t}.pdf`, { type: "application/pdf" }),
   };
 }
-async function encryptZip(files, password) {
-  const zw = new window.zip.ZipWriter(new window.zip.BlobWriter("application/zip"), { password, encryptionStrength: 3, zipCrypto: false });
-  for (const f of files) await zw.add(f.name, new window.zip.BlobReader(f));
-  const blob = await zw.close();
-  return new File([blob], baseName() + ".zip", { type: "application/zip" });
-}
-
 /* ---------- delivery ---------- */
 function canShare(files) { try { return !!(navigator.canShare && navigator.share && navigator.canShare({ files })); } catch { return false; } }
 function download(files) {
@@ -89,11 +78,10 @@ function download(files) {
 }
 
 let ready = null;   // { vr, hcr } plain files for the current exam
-let zipped = null;  // encrypted ZIP File
 let queue = [];     // remaining files when the device can only share one at a time
 
 function open() {
-  A.flush(); ready = null; zipped = null; queue = [];
+  A.flush(); ready = null; queue = [];
   A.openSheet("Save / share forms", body());
   loadLibs().then(() => { ready = buildFiles(); window.__exportReady = { names: [ready.vr.name, ready.hcr.name], sizes: [ready.vr.size, ready.hcr.size] }; paintReady(); })
     .catch(e => { setStatus("Could not build PDFs: " + (e && e.message || e)); });
@@ -110,23 +98,11 @@ function body() {
   const status = el("div", { class: "fieldmsg", id: "ex-status" }, "Preparing PDFs on this device…");
   setStatus = t => { status.textContent = t; };
 
-  // encryption toggle
-  const enc = el("input", { type: "checkbox", id: "ex-encrypt" });
-  const encRow = el("label", { class: "toggle" }, enc, el("span", null, el("b", null, "Encrypt with password"), el("small", null, " — one AES-256 ZIP holding both PDFs")));
-  const pw = el("input", { type: "password", id: "em-pw", autocomplete: "off", placeholder: "Password (any length)", "aria-label": "ZIP password" });
-  const show = el("label", { class: "showpw" }, el("input", { type: "checkbox", id: "em-show", onchange: e => { pw.type = e.target.checked ? "text" : "password"; } }), "Show");
-  const encBox = el("div", { class: "encbox", id: "ex-encbox", hidden: true }, el("div", { class: "pwrow" }, pw, show),
-    el("div", { class: "reminder" }, "🔑 Give the password separately (call/text). Opens with 7-Zip, WinZip, macOS Archive Utility or a phone unzip app (iPhone Files can’t open password ZIPs)."));
-
   // plain buttons
   const bBoth = el("button", { type: "button", class: "btn primary block big", id: "ex-both", disabled: true }, "⇪ Save / share both PDFs");
   const bVr = el("button", { type: "button", class: "btn", id: "ex-vr", disabled: true }, "V-RISK-10 PDF");
   const bHcr = el("button", { type: "button", class: "btn", id: "ex-hcr", disabled: true }, "HCR-20 V3 PDF");
   const plainBox = el("div", { id: "ex-plain" }, bBoth, el("div", { class: "row2" }, bVr, bHcr));
-  // encrypted buttons
-  const bEnc = el("button", { type: "button", class: "btn primary block", id: "ex-zip", disabled: true }, "1 · Encrypt both (AES-256 ZIP)");
-  const bZipShare = el("button", { type: "button", class: "btn primary block", id: "ex-zip-share", hidden: true }, "2 · Save / share encrypted ZIP");
-  const zipBox = el("div", { id: "ex-zipbox", hidden: true }, bEnc, bZipShare);
   const bNext = el("button", { type: "button", class: "btn primary block", id: "ex-next", hidden: true }, "Share next");
   const bDl = el("button", { type: "button", class: "tool", id: "ex-download", disabled: true }, "⬇ Download instead");
   const bMail = el("button", { type: "button", class: "tool", id: "em-mailto" }, "✉ Open Mail draft");
@@ -151,24 +127,19 @@ function body() {
     el("label", { class: "f", for: "em-to" }, "To"), to, toMsg, chips, el("div", null, saveFav, bMail),
     el("label", { class: "f" }, "Subject"), el("div", { class: "subjprev", id: "em-subject" }, subject()));
 
-  const encrypted = () => enc.checked;
   function check() {
     const e = to.value.trim(); toMsg.textContent = e && !valid(e) ? "Invalid email address." : "";
     const ok = !!ready;
     [bBoth, bVr, bHcr].forEach(b => { b.disabled = !ok; });
-    bEnc.disabled = !ok || pw.value.length < 1;
-    bDl.disabled = encrypted() ? !zipped : !ok;
+    bDl.disabled = !ok;
     bMail.disabled = !valid(e);
   }
   paintReady = () => { status.replaceChildren(el("b", null, "Ready: "), `${ready.vr.name}, ${ready.hcr.name}`); check(); };
-  enc.addEventListener("change", () => { encBox.hidden = zipBox.hidden = !encrypted(); plainBox.hidden = encrypted(); bNext.hidden = true; queue = [];
-    if (!encrypted()) { zipped = null; bZipShare.hidden = true; pw.value = ""; } check(); });
-  pw.addEventListener("input", () => { if (zipped) { zipped = null; bZipShare.hidden = true; status.textContent = "Password changed — encrypt again."; } check(); });
   to.addEventListener("input", () => { paintChips(); check(); });
 
   function afterShare(rec) { const e = to.value.trim(); if (valid(e)) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(e).catch(() => {}); if (rec) recordUse(e); toast("Recipient copied — paste into To if needed"); paintChips(); } }
   async function deliver(list, text) {
-    window.__exportLast = { names: list.map(f => f.name), sizes: list.map(f => f.size), mode: encrypted() ? "zip" : "pdf" };
+    window.__exportLast = { names: list.map(f => f.name), sizes: list.map(f => f.size), mode: "pdf" };
     if (canShare(list)) {
       window.__exportLast.how = "share";
       try { const p = navigator.share({ files: list, title: subject(), text }); afterShare(true); await p; status.textContent = list.length > 1 ? "Handed both files to the share sheet." : "Handed to the share sheet."; }
@@ -192,20 +163,11 @@ function body() {
     const f = queue.shift(); if (!f) return; bNext.hidden = !queue.length; if (queue.length) bNext.textContent = "Share next: " + queue[0].name;
     try { await navigator.share({ files: [f], title: subject(), text: SHARE_PLAIN }); status.textContent = "Handed to the share sheet."; } catch (e) { status.textContent = e && e.name === "AbortError" ? "Share cancelled." : "Share failed — use “Download instead”."; }
   });
-  bEnc.addEventListener("click", async () => {
-    if (!ready || !pw.value) return; bEnc.disabled = true; status.textContent = "Encrypting on this device…";
-    try { zipped = await encryptZip([ready.vr, ready.hcr], pw.value); pw.value = "";
-      status.replaceChildren(el("b", null, "Encrypted: "), `${zipped.name} (${Math.max(1, Math.round(zipped.size / 1024))} KB, AES-256, both PDFs). Password cleared.`);
-      bZipShare.hidden = false; window.__exportZip = { name: zipped.name, size: zipped.size, share: canShare([zipped]) };
-    } catch (e) { status.textContent = "Could not encrypt: " + (e && e.message || e); }
-    check();
-  });
-  bZipShare.addEventListener("click", () => zipped && deliver([zipped], SHARE_ENC));
-  bDl.addEventListener("click", () => { const list = encrypted() ? (zipped ? [zipped] : []) : ready ? [ready.vr, ready.hcr] : []; if (list.length) { download(list); status.textContent = "Downloaded " + list.map(f => f.name).join(" + ") + "."; } });
+  bDl.addEventListener("click", () => { const list = ready ? [ready.vr, ready.hcr] : []; if (list.length) { download(list); status.textContent = "Downloaded " + list.map(f => f.name).join(" + ") + "."; } });
   bMail.addEventListener("click", () => { const e = to.value.trim(); if (!valid(e)) return; recordUse(e);
-    const mt = mailtoURL(e, subject(), encrypted() ? BODY_ENC : BODY_PLAIN); window.__lastMailto = mt; VRExport._nav(mt); });
+    const mt = mailtoURL(e, subject(), BODY_PLAIN); window.__lastMailto = mt; VRExport._nav(mt); });
 
-  wrap.append(files, encRow, encBox, plainBox, zipBox, bNext, status, el("div", { class: "exrow" }, bDl), mail, settings(d));
+  wrap.append(files, plainBox, bNext, status, el("div", { class: "exrow" }, bDl), mail, settings(d));
   paintChips(); check();
   return wrap;
 }
@@ -217,10 +179,10 @@ function rerender() {
 
 function settings(d) {
   const det = el("details", { class: "settings", id: "em-settings" }, el("summary", null, "Subject tag & saved addresses"));
-  const tag = el("input", { type: "text", id: "em-tag", maxlength: 40, placeholder: "e.g. [secure] or #encrypt", autocapitalize: "off" });
+  const tag = el("input", { type: "text", id: "em-tag", maxlength: 40, placeholder: "e.g. [secure]", autocapitalize: "off" });
   tag.value = d.tag;
   tag.addEventListener("input", () => { const x = load(); x.tag = tag.value; save(x); const s = document.getElementById("em-subject"); if (s) s.textContent = subject(); });
-  det.append(el("label", { class: "f", for: "em-tag" }, "Secure-email subject tag"), tag);
+  det.append(el("label", { class: "f", for: "em-tag" }, "Email subject tag"), tag);
   det.append(el("label", { class: "f" }, "Saved"));
   if (!d.favs.length) det.append(el("p", { class: "empty" }, "None saved."));
   d.favs.forEach(f => det.append(el("div", { class: "addr", "data-fav": f.email },

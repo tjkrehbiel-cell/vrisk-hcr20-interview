@@ -4,7 +4,7 @@
 "use strict";
 const KEY = "vrhcr.v2.session";
 const LEGACY = "vrhcr.v1.cases";
-const APP_VERSION = "3.0.0";
+const APP_VERSION = "3.0.1";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const HCR_BY = Object.fromEntries(HCR.map(h => [h.id, h]));
@@ -133,7 +133,7 @@ function refresh(sel, make) { $$(sel).forEach(n => n.replaceWith(make())); }
 
 /* ---------- steps ---------- */
 const STEPS = [
-  { key: "start", title: "Risk Interview" },
+  { key: "start", title: "V-RISK-10 / HCR-20 v3" },
   ...VRISK.map(v => ({ key: v.id, title: `V${v.n} ${v.name}` })),
   { key: "rem", title: "Remaining HCR" },
   { key: "concl", title: "Judgments" },
@@ -185,7 +185,8 @@ function render() {
 
 function renderStart(m) {
   m.append(el("div", { class: "brand", id: "brand" }, el("img", { src: "icon-192.png", alt: "", class: "brand-ico" }),
-    el("div", null, el("div", { class: "brand-name" }, "Risk Interview"), el("div", { class: "brand-sub" }, "V-RISK-10 · HCR-20 V3 inpatient violence risk interview"))));
+    el("div", { class: "brand-txt" }, el("h1", { class: "brand-name", id: "app-title" }, el("span", { class: "bn-l1" }, el("span", { class: "bn-vr" }, "V-RISK-10"), el("span", { class: "bn-sep" }, " / ")), el("span", { class: "bn-hcr" }, "HCR-20 v3")),
+      el("div", { class: "brand-bar", "aria-hidden": "true" }), el("div", { class: "brand-sub" }, "Inpatient violence risk interview"))));
   m.append(el("div", { class: "privacy" }, "🔒 ", el("b", null, "No data leaves this device."), " One exam at a time; autosaved locally."));
   if (!started()) {
     m.append(el("h1", null, "Start exam"), el("p", { class: "tiny" }, "Inpatient. Timer starts on tap."),
@@ -262,7 +263,7 @@ function renderOverview(m) {
     missing.length ? el("small", null, " — missing: " + missing.join(", ")) : null));
   m.append(el("p", { class: "legend" }, "Tap any cell to fill or change it. Grey = open · amber = skipped."));
   m.append(el("button", { type: "button", class: "btn primary block big", id: "btn-export", onclick: () => window.VRExport.open() }, "📄 Save / share forms (PDF)"),
-    el("p", { class: "tiny center" }, "V-RISK-10 form + HCR-20 V3 summary sheet · optional password ZIP"), newExamBtn());
+    el("p", { class: "tiny center" }, "V-RISK-10 form + HCR-20 V3 summary sheet"), newExamBtn());
 }
 function editItem(id) {
   const body = el("div", { class: "editwrap" });
